@@ -25,10 +25,39 @@ closes two more documented limits, 2.34 refuses copied queue jobs,
 2.35 signs the PHP files it writes to `var/cache`, 2.36 closes two
 limits that 2.35 left, 2.37 runs migrations on Doctrine Migrations,
 so a migration can change data, 2.38 has maker write them, 2.39
-serializes two `migrate` runs on one database, and 2.40 says how to write
-a migration for one database only.
+serializes two `migrate` runs on one database, 2.40 says how to write
+a migration for one database only, and 2.41 signs users in with passkeys.
 Every package carries the same version number. Each repository has its
 own `CHANGELOG.md`.
+
+## 2.41.0 — unreleased
+
+Passkeys: signing in with the fingerprint, face or screen lock of a phone or
+computer (FE-87).
+
+- **security:** `Passkeys` registers a user's passkeys and checks a sign-in
+  with them (WebAuthn), and `SessionLogin` signs in with one:
+  `signInWithPasskey()`. With `security.passkeys.second_factor`, a user who
+  has a passkey gives it after the password. The browser script runs under a
+  strict Content-Security-Policy, and offers the passkeys in the login
+  field's autofill.
+  - Challenges are signed, valid for one step and once; the origin, the
+    relying party, the user's verification, the signature and the counter
+    are checked. Zana reads the browser's answers itself, with no new
+    dependency.
+  - `security.passkeys.store` `database` keeps them in a table, written by
+    `security:install-passkeys`; or register your own
+    `PasskeyStoreInterface`.
+  - `check` refuses (`security.passkeys`) an origin where browsers refuse
+    passkeys: not HTTPS (except `localhost`), or outside the relying party.
+- **audit:** `PasskeyRegistered` and `PasskeyRemoved` go to the security
+  audit log.
+
+See [passkeys](guides/security.md#new-in-241-passkeys).
+
+**Upgrading from 2.40:** `composer update`. Nothing changes until you set
+`security.passkeys.store`. mj-zana/security now requires PHP's OpenSSL
+extension, which Composer itself needs.
 
 ## 2.40.0 — 2026-12-03
 

@@ -1,0 +1,7 @@
+Asks for: required user verification, a required discoverable passkey
+Registered: Phone, synced: yes
+With the passkey: signed_in, signed in as 7
+The same answer again: failed (replayed)
+Relayed by a lookalike site: failed (origin)
+After the password: second_factor_required (passkey)
+With the passkey: signed_in, signed in as 7

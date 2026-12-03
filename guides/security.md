@@ -940,3 +940,179 @@ a session is accepted only with such a token:
   someone without a session; a visitor with one cannot post it. Keep such
   forms off cached pages, or leave binding off.
 - Off by default, so nothing changes until you turn it on.
+
+## New in 2.41: passkeys
+
+A passkey signs a user in with the fingerprint, face or screen lock of their
+phone or computer (WebAuthn). There is nothing to type, so nothing to guess
+or reuse, and a passkey works only on the site it was made for, so a
+lookalike page that relays the challenge gets nothing. The device checks
+who is holding it, so a passkey is two factors in one.
+
+Keep them in the database:
+
+```php
+// config/security.php
+'passkeys' => [
+    'store' => 'database',        // DatabasePasskeyStore; or register your own PasskeyStoreInterface
+    // 'second_factor' => true,   // a user who has a passkey gives it after the password
+],
+```
+
+```
+php bin/console security:install-passkeys
+php bin/console migrate
+```
+
+- **The site.** `app.url` gives the relying party (its host,
+  `billets.example.cd`) and the origin (`https://billets.example.cd`). To
+  share passkeys between `example.com` and `admin.example.com`, set
+  `security.passkeys.rp_id` to `example.com` and list both in
+  `security.passkeys.origins`.
+- **`check` refuses** (`security.passkeys`) an origin that is not HTTPS,
+  except on `localhost`, an origin outside the relying party, and a relying
+  party that is an IP address: browsers refuse passkeys there.
+- **Keep the relying party.** A passkey is bound to it: on a new domain,
+  every user needs a new passkey.
+
+A signed-in user adds a passkey. Two routes: the options, as JSON, and the
+answer, posted with the form:
+
+<!-- example: examples/guides/passkeys.php#register -->
+```php
+// GET /account/passkeys/options: what passkeys.js gives the browser.
+$options = $passkeys->registrationOptions($amani, $amani->email);
+echo 'Asks for: ', $options['authenticatorSelection']['userVerification'], ' user verification, a ', $options['authenticatorSelection']['residentKey'], " discoverable passkey\n";
+
+// POST /account/passkeys: the "passkey" field passkeys.js posts, with the CSRF token.
+$credential = $passkeys->register($amani, $phone->create($options), 'Phone');
+echo 'Registered: ', $credential->name, ', synced: ', $credential->backedUp ? 'yes' : 'no', "\n";
+```
+
+The page needs no code of its own. Mark the form, and print the script with
+the page's CSP nonce (`SecurityHeadersMiddleware` with `{nonce}`):
+
+```php
+<form method="post" action="/account/passkeys" data-passkey="register" data-passkey-options="/account/passkeys/options">
+    <?= $this->csrf_field() ?>
+    <input name="name" placeholder="Phone">
+    <p data-passkey-error="Your passkey was not added." hidden></p>
+    <button>Add a passkey</button>
+</form>
+<?= \Zana\Security\Passkey\Passkeys::script($csp_nonce) ?>
+```
+
+- On submit, the script fetches the options (GET, same site: allow
+  `connect-src 'self'`), asks the browser, puts the answer in the field
+  `passkey`, and submits the form.
+- It uses no inline handler, `eval` or `innerHTML`, so it runs under a
+  strict Content-Security-Policy.
+- A failure shows the element with `data-passkey-error`. The form gets
+  `data-passkey-state`: `working`, `cancelled`, `failed` or `unsupported`.
+
+Signing in takes the same two routes, public, on the login page:
+
+```php
+#[Route('/login/passkey/options', name: 'login.passkey.options')]
+#[PublicRoute(reason: 'The challenge of a passkey sign-in')]
+public function passkeyOptions(Passkeys $passkeys): ResponseInterface
+{
+    return $this->responses->json($passkeys->authenticationOptions());
+}
+
+#[Route('/login/passkey', methods: ['POST'], name: 'login.passkey', middleware: [SessionMiddleware::class, RateLimitMiddleware::class, CsrfMiddleware::class])]
+#[PublicRoute(reason: 'Signing in with a passkey')]
+#[RateLimit(max: 20, per: 60)]
+public function passkey(ServerRequestInterface $request, SessionLogin $login, RequestContext $context): View|ResponseInterface
+{
+    $result = $login->signInWithPasskey(FormInput::from($request)->string('passkey'), $context->clientIp());
+    if (!$result->signedIn()) {
+        return View::make('@Site/login', ['error' => 'That passkey was not accepted.'])->withStatus(422);
+    }
+
+    return $this->responses->redirect('/admin/posts', 303);
+}
+```
+
+```php
+<form method="post" action="/login/passkey" data-passkey="sign-in" data-passkey-options="/login/passkey/options">
+    <?= $this->csrf_field() ?>
+    <input name="email" autocomplete="username webauthn">
+    <button>Sign in with a passkey</button>
+</form>
+```
+
+- **Nothing to type.** The options list no passkey, so the browser offers
+  this site's, and nobody learns which logins have one. The button works
+  with the field left empty.
+- **Autofill.** With `webauthn` in the field's `autocomplete`, the browser
+  also offers the passkeys in that field's suggestions, and choosing one
+  signs in.
+- **A refused passkey** counts against the client address, as a wrong
+  password does, and dispatches `SignInFailed` with the reason
+  `invalid_passkey`. `LoginResult::$failure` says why, for your logs; show
+  a general message.
+
+<!-- example: examples/guides/passkeys.php#sign-in -->
+```php
+$posted = $phone->get($passkeys->authenticationOptions());   // nothing typed: the browser offers the passkey
+$result = $login->signInWithPasskey($posted, '198.51.100.7');
+echo 'With the passkey: ', $result->status, ', signed in as ', $context->user()?->identifier() ?? 'nobody', "\n";
+
+$result = $login->signInWithPasskey($posted, '198.51.100.7');
+echo 'The same answer again: ', $result->status, ' (', $result->failure, ")\n";
+
+$result = $login->signInWithPasskey($phone->on('https://billets-rdc.example')->get($passkeys->authenticationOptions()), '198.51.100.7');
+echo 'Relayed by a lookalike site: ', $result->status, ' (', $result->failure, ")\n";
+```
+
+With `second_factor` on, a user who has a passkey gives it after the
+password. `LoginResult::$secondFactors` lists what they may give, `totp`,
+`passkey` or both. The options route then returns
+`$login->secondFactorPasskeyOptions()`, which lists only that user's
+passkeys:
+
+<!-- example: examples/guides/passkeys.php#second-factor -->
+```php
+$result = $login->start('amani@example.com', 'correct horse', '198.51.100.7');
+echo 'After the password: ', $result->status, ' (', implode(', ', $result->secondFactors), ")\n";
+
+$result = $login->completeSecondFactorWithPasskey($phone->get($login->secondFactorPasskeyOptions() ?? []), '198.51.100.7');
+echo 'With the passkey: ', $result->status, ', signed in as ', $context->user()?->identifier() ?? 'nobody', "\n";
+```
+
+What is checked, and refused with a `PasskeyException` whose `$reason` your
+logs get:
+
+- **The challenge:** a token signed with `security.secret`, for one step
+  (adding or signing in), for 5 minutes (`security.passkeys.timeout`), and
+  once. Its use is recorded in the cache, atomically on a mj-zana/cache
+  store; `check` warns about another cache.
+- **The page:** the origin must be one of `security.passkeys.origins`,
+  exactly as the browser writes it, and not framed by another site. The
+  passkey must be for the relying party.
+- **The user:** the device must confirm the user's presence and identity
+  (fingerprint, face, PIN).
+- **The signature,** over what the device and the browser said. The keys
+  accepted are ES256 (P-256), EdDSA (Ed25519, with PHP's sodium) and RS256
+  (2048 bits or more).
+- **The counter:** a counter that does not go up refuses the sign-in, as the
+  device may have been copied. Synced passkeys keep it at 0, which is
+  allowed. Two sign-ins at the same moment cannot both pass it.
+- **The owner:** as a second factor, only the pending user's passkey. A
+  passkey is registered once, to one user.
+
+Zana reads the answers itself, with no dependency: only the part of CBOR
+and COSE that WebAuthn uses, with limits on size and depth, and every byte
+accounted for. Microsoft Edge's answers are part of its tests, as recorded.
+
+- **Attestation is not asked for:** any authenticator the browser accepts
+  is accepted, as most sites do. The device maker is not checked.
+- **Recovery is yours.** A user who loses every device signs in another way:
+  keep their password, or send a code (`OneTimeCodes`), before they add a
+  new passkey.
+- **Managing them:** `$passkeys->credentials($user)` lists a user's
+  passkeys, with their names, when they were added and last used.
+  `rename()` and `remove()` take the id from `idText()`, and change only the
+  user's own. `PasskeyRegistered` and `PasskeyRemoved` go to the
+  [security audit log](audit.md).
