@@ -30,7 +30,7 @@ a migration for one database only, and 2.41 signs users in with passkeys.
 Every package carries the same version number. Each repository has its
 own `CHANGELOG.md`.
 
-## 2.41.0 — unreleased
+## 2.41.0 — 2026-12-03
 
 Passkeys: signing in with the fingerprint, face or screen lock of a phone or
 computer (FE-87).
