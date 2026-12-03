@@ -150,7 +150,12 @@ final class WalkthroughTest extends TestCase
         foreach ([...iterator_to_array($iterator, false), new \SplFileInfo("{$base}/config/modules.php")] as $file) {
             $relative = substr(str_replace('\\', '/', $file->getPathname()), strlen($base) + 1);
             // A migration is named after the moment it was made: a Zana file before 2.38, a Doctrine class since (FE-84).
-            $files[(string) preg_replace(['/\d{4}_\d{2}_\d{2}_\d{6}_/', '/Version\d{14}(?=\.php$)/'], ['', 'Version'], $relative)] = str_replace("\r\n", "\n", (string) file_get_contents($file->getPathname()));
+            // A class carries the moment in its code too, so two runs a second apart differ there as well.
+            $contents = str_replace("\r\n", "\n", (string) file_get_contents($file->getPathname()));
+            if (str_contains($relative, '/Migrations/Version')) {
+                $contents = (string) preg_replace('/\bVersion\d{14}\b/', 'Version', $contents);
+            }
+            $files[(string) preg_replace(['/\d{4}_\d{2}_\d{2}_\d{6}_/', '/Version\d{14}(?=\.php$)/'], ['', 'Version'], $relative)] = $contents;
         }
         ksort($files);
 
