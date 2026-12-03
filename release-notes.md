@@ -29,6 +29,22 @@ so a migration can change data, 2.38 has maker write them, and
 Every package carries the same version number. Each repository has its
 own `CHANGELOG.md`.
 
+## 2.40.0 — unreleased
+
+How to write a migration for one database only.
+
+- **database:** the migrations `make:migration` writes, and the guide, say
+  to return early on the other databases, so the migration is recorded as
+  run everywhere. A migration that calls `skipIf()` stays pending, runs again
+  at every `migrate`, and `check` warns that it has not run: that is how
+  Doctrine Migrations treats a skip, and it does not change.
+
+See [database](guides/database.md#rules-for-migrations).
+
+**Upgrading from 2.39:** `composer update`. A migration of yours that calls
+`skipIf()` for another database: change it to return early. Where it was
+skipped, it then runs once, changes nothing, and is recorded.
+
 ## 2.39.0 — 2026-11-28
 
 Two `migrate` runs on one database are serialized.

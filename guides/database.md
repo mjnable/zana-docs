@@ -410,6 +410,23 @@ another migration.
   lock, each on a connection of its own; on SQLite a locked file,
   `<database>.migrate-lock`, beside the database. A process that dies
   releases it.
+- **A migration for one database only returns early on the others** (2.40).
+  It is then recorded as run on every database, and `check` has nothing to
+  say. `$this->skipIf()` skips without recording: the migration stays
+  pending, runs again at every `migrate`, and `check` warns that it has not
+  run.
+
+  ```php
+  public function up(Schema $schema): void
+  {
+      if (!$this->platform instanceof PostgreSQLPlatform) {
+          return;   // recorded as run; skipIf() would leave it pending
+      }
+      $this->addSql('ALTER TABLE tickets ADD CONSTRAINT tickets_price_positive CHECK (price > 0)');
+  }
+  ```
+
+  Give `down()` the same guard.
 - **Doctrine's own commands are not available.** `migrations:migrate`, its
   dry runs and `--write-sql` are not registered: use `migrate`,
   `migrate:rollback`, `migrate:status`, `check` and `inspect`. A dry run
