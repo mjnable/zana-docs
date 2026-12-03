@@ -24,12 +24,13 @@ known-device cookie for you, 2.32 answers cross-origin requests, 2.33
 closes two more documented limits, 2.34 refuses copied queue jobs,
 2.35 signs the PHP files it writes to `var/cache`, 2.36 closes two
 limits that 2.35 left, 2.37 runs migrations on Doctrine Migrations,
-so a migration can change data, 2.38 has maker write them, and
-2.39 serializes two `migrate` runs on one database.
+so a migration can change data, 2.38 has maker write them, 2.39
+serializes two `migrate` runs on one database, and 2.40 says how to write
+a migration for one database only.
 Every package carries the same version number. Each repository has its
 own `CHANGELOG.md`.
 
-## 2.40.0 — unreleased
+## 2.40.0 — 2026-12-03
 
 How to write a migration for one database only.
 
