@@ -28,9 +28,28 @@ so a migration can change data, 2.38 has maker write them, 2.39
 serializes two `migrate` runs on one database, 2.40 says how to write
 a migration for one database only, 2.41 signs users in with passkeys,
 2.42 gives every application one UI/UX standard, 2.43 lets visitors
-choose the light or dark theme, and 2.44 installs a release from CI over SSH.
+choose the light or dark theme, 2.44 installs a release from CI over SSH, and 2.45 lets the server fetch it
+where SSH is closed to CI.
 Every package carries the same version number. Each repository has its
 own `CHANGELOG.md`.
+
+## 2.45.0 — 2026-12-13
+
+Some hosts accept SSH only from addresses listed one by one, and CI connects from addresses that change on every
+run. 2.45 turns the connection around: CI publishes the release on GitHub, and the server fetches it
+([deployment](deployment.md#from-ci-without-ssh-245)).
+
+- **console:** `vendor/mj-zana/console/bin/release-fetch.php`, run by cron every minute, takes the newest
+  published release whose tag starts with `deploy-` and holds a `release.zip`, downloads it with a fine-grained
+  token read from a file only its owner can read, and refuses it unless its SHA-256 is the digest GitHub lists. The
+  installer then puts it live, with every check and the automatic rollback of 2.44. The token goes to
+  `api.github.com` only, not to the storage GitHub redirects the download to, and is never printed. A release that
+  is refused or fails to install is not tried again; a download or an answer from GitHub that fails is, on the next
+  run. Nothing is printed when there is nothing new, and the same failure once an hour, so cron mail is an install
+  or a problem.
+
+**Upgrading from 2.44:** update the `mj-zana/*` constraints to `^2.45` and run
+`php bin/console make:agents --force` (then put back any section of your own).
 
 ## 2.44.0 — 2026-12-13
 

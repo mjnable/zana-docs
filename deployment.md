@@ -210,6 +210,47 @@ ssh -i deploy_key acme@example.com install < build/release.zip
 The key can install, roll back and show the status, and nothing else. Keep
 its private half in the CI's secrets.
 
+## From CI, without SSH (2.45)
+
+When the host accepts SSH only from listed addresses, CI cannot connect: GitHub's runners change address on every
+run. The server fetches the release instead. The workflow publishes `release.zip` as a release tagged
+`deploy-…`, on a push to the main branch once the tests pass:
+
+```
+php bin/console release:build --bundle
+gh release create "deploy-$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}" build/release.zip \
+    --target "$GITHUB_SHA" --prerelease --notes "Installed by the server's cron job."
+```
+
+The job needs `permissions: contents: write`. Mark the release a prerelease, so it is not shown as the latest
+release of the repository, and delete the old ones from time to time.
+
+On the server, once:
+
+1. Create a fine-grained token on GitHub that can only read the repository's contents.
+2. Save it alone in a file readable by its owner only (`chmod 600`), outside the project and `public_html`.
+3. Add a cron job that runs every minute:
+
+   ```
+   php /home/acme/website/vendor/mj-zana/console/bin/release-fetch.php --repository=acme/website \
+       --token-file=/home/acme/.zana-deploy/website.token \
+       --code=/home/acme/website --public=/home/acme/public_html --check-url=https://example.com/
+   ```
+
+Each run asks GitHub for the list of releases, with the ETag of the last answer, and stops when nothing changed.
+A new `deploy-` release (`--tag-prefix` another prefix) with a `release.zip` is downloaded within `--max-bytes`,
+checked against the SHA-256 GitHub lists for it, and installed as [above](#from-ci-over-ssh-244). Then:
+
+- a release that is refused, or fails to install and is rolled back, is not tried again: the next push publishes
+  the next one;
+- a download or an answer from GitHub that fails is tried again on the next run;
+- nothing is printed when there is nothing new, and a failure that repeats is printed once an hour, so cron mail
+  is an install or a problem. An expired token shows as `GitHub answered 401`.
+
+The token is sent to `https://api.github.com` only, never to the storage GitHub redirects the download to, and is
+never printed. `release-install.php rollback` brings the previous release back by hand; the fetcher does not
+install the same release again.
+
 ## What the archives hold
 
 `release:build` starts from the commit, so uncommitted files never ship.
