@@ -215,6 +215,28 @@ and `--duration` (120 and 200 ms; zero when the visitor prefers reduced
 motion), `--control-height` (36 px), `--focus-ring`, `--content-width`,
 `--reading-width`, `--sidebar-width`.
 
+**Choosing the theme** (2.43). An application with a dark theme follows the
+visitor's system setting by default and lets the visitor choose: a theme
+switch with **System, Light and Dark**, in the header of the site and of the
+back office (a row of the menu on small screens).
+
+- The choice is kept in the browser (`localStorage`), and System removes it.
+  It sets `data-theme` on `<html>`; tokens.css does the rest.
+- **No flash of the other theme:** a small script file, `theme.js`, loaded
+  in `<head>` before the stylesheets and without `defer`, applies a saved
+  choice before the first paint. It is a file, not inline code, so the
+  Content-Security-Policy is unchanged.
+- The switch is a button that opens a menu of three radio items
+  (`role="menuitemradio"`, `aria-checked`), with the keys of a menu
+  (section 8); its icon shows the current choice and its name is "Theme".
+  It is hidden without JavaScript, where the system setting applies.
+- A `<meta name="theme-color">` follows the choice, and other open tabs
+  follow it too.
+
+The web skeleton has the switch (`public/assets/theme.js` and
+`theme-switch.js`), and `make:crud` writes both files when they are missing.
+Reuse them; do not write another.
+
 ## 7. Spacing and layout
 
 Spacing is a **4 px grid**: `--space-1` (4) to `--space-12` (48).
@@ -557,7 +579,8 @@ flows, once with a screen reader (NVDA, VoiceOver).
 - Text through `<?= $this->t('key') ?>`; values escaped (the `AGENTS.md`
   "Web" rules: `$this->e()` for objects, `safe_url()` for URLs).
 - With the `manifest` asset strategy (a bundler such as Vite), add
-  `tokens.css` and `admin.css` to the build's entries.
+  `tokens.css`, `admin.css`, `theme.js` and `theme-switch.js` to the
+  build's entries.
 
 **Twig (mj-zana/view-twig):** the same structure, with `{% extends %}`,
 `{% include 'components/badge.twig' %}` or macros for components, and the
@@ -611,6 +634,8 @@ navigation structure; changing a token's value.
 - [ ] Works with the keyboard alone, with a visible focus, in a logical
       order.
 - [ ] Text contrast at least 4.5:1, controls and focus 3:1, in light and dark.
+- [ ] A dark theme comes with the theme switch (System, Light, Dark), and the
+      page never flashes the other theme (section 6).
 - [ ] Headings in order, landmarks present, every control named.
 - [ ] No inline styles or handlers, nothing loaded from another site; the
       Content-Security-Policy is unchanged.

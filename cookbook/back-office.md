@@ -45,6 +45,8 @@ modules/Blog/Resources/views/admin/posts/confirm-delete.php
 modules/Blog/Resources/views/admin/posts/preview.php
 public/assets/tokens.css                                   the design tokens, only if missing (2.42)
 public/assets/admin.css                                    the back office styles, only if missing (2.42)
+public/assets/theme.js                                     the saved theme, before the first paint, only if missing (2.43)
+public/assets/theme-switch.js                              the theme switch's menu, only if missing (2.43)
 ```
 
 and registers the repository, the controllers and the routes in
@@ -75,13 +77,17 @@ slug, body per locale; a slug is unique within its locale).
 
 **The look (2.42).** The screens follow the
 [Zana UI/UX standard](../standards/ui-ux.md): the layout links
-`tokens.css`, then `admin.css`, has a header and a skip link, and the
+`tokens.css`, then `admin.css`, has a header with the theme switch (System,
+Light, Dark; 2.43) and a skip link, and the
 screens have an empty state, a status announced to screen readers, errors
 tied to their fields, a danger button for deleting, and nothing inline, so
 the Content-Security-Policy stays strict. They work in light and dark, from
 320 px wide. A module that already has `admin/layout.php`, from an earlier
-version, keeps it: link the two stylesheets there to get the same look.
-With the `manifest` asset strategy, add both files to the bundler's entries.
+version, keeps it: link the two stylesheets there to get the same look,
+and for the switch, load `theme.js` before the stylesheets and
+`theme-switch.js` with `defer`, and copy the switch's markup from a new
+layout. With the `manifest` asset strategy, add
+the four files to the bundler's entries.
 
 ## 2. Editors and signing in
 
