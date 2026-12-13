@@ -31,7 +31,7 @@ and 2.42 gives every application one UI/UX standard.
 Every package carries the same version number. Each repository has its
 own `CHANGELOG.md`.
 
-## 2.42.0 — unreleased
+## 2.42.0 — 2026-12-13
 
 One UI/UX standard for every Zana application, followed by people and AI
 coding agents (FE-88).
