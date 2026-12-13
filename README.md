@@ -14,8 +14,8 @@ domain, use cases, persistence and presentations. Zana gives them:
 - **Tools that keep modules apart:** contracts between modules, and
   architecture tests that enforce the boundaries.
 
-Zana 2 requires PHP 8.5 or later. **Status:** `2.45.0`, released on
-2026-12-13: deploys from CI where the host closes SSH to it: the server fetches the release CI published. See the [release notes](release-notes.md).
+Zana 2 requires PHP 8.5 or later. **Status:** `2.45.1`, released on
+2026-12-13: the server fetches the release CI published, and a cPanel `error_log` no longer stops a deploy. See the [release notes](release-notes.md).
 
 ## Start here
 

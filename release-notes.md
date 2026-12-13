@@ -33,6 +33,22 @@ where SSH is closed to CI.
 Every package carries the same version number. Each repository has its
 own `CHANGELOG.md`.
 
+## 2.45.1 — 2026-12-13
+
+- **console:** `release-install.php` no longer stops a deploy on cPanel's
+  `error_log`. A manual `bin/console` run on a cPanel host leaves that file at
+  the top of the code folder, and the installer refused to leave it behind, so
+  the first automatic deploy stopped. A plain file of that name now moves into
+  `var/log/error_log-<UTC time>` just before the swap, travels with `var/`, and
+  the output says so; a link of that name still stops the install. The
+  commands the installer runs print PHP's own errors, so they reach the cron
+  mail instead of a new `error_log`.
+
+**Upgrading from 2.45.0:** `composer update "mj-zana/*"`. The server uses the
+new installer from the deploy after the one that brings it, since each run
+installs with the copy already on the server; until then, remove a top-level
+`error_log` by hand.
+
 ## 2.45.0 — 2026-12-13
 
 Some hosts accept SSH only from addresses listed one by one, and CI connects from addresses that change on every
