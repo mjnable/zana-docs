@@ -16,6 +16,7 @@ final class Llms
 {
     private const array GROUPS = [
         'Start here' => ['getting-started.md', 'ai-agents.md', 'deployment.md', 'upgrading.md', 'release-notes.md'],
+        'Standards' => 'standards/*.md',
         'Guides' => 'guides/*.md',
         'Cookbook' => 'cookbook/*.md',
         'Contributing' => ['contributing.md', 'SECURITY.md'],

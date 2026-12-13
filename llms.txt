@@ -16,6 +16,10 @@ show the application and verify it; `AGENTS.md` at its root states its rules.
 - [Upgrading from 1.x](https://raw.githubusercontent.com/mjnable/zana-docs/2.41/upgrading.md): Zana 1.x shipped three packages.
 - [Release notes — Zana 2](https://raw.githubusercontent.com/mjnable/zana-docs/2.41/release-notes.md): Zana 2.0 turns the three 1.x packages into a framework of 19 packages for modular business applications, on PHP 8.5.
 
+## Standards
+
+- [Zana UI/UX standard](https://raw.githubusercontent.com/mjnable/zana-docs/2.41/standards/ui-ux.md): This is the one design standard for the user interfaces of Zana applications.
+
 ## Guides
 
 - [Audit](https://raw.githubusercontent.com/mjnable/zana-docs/2.41/guides/audit.md): `mj-zana/audit` (2.2) keeps the revisions of edited content.

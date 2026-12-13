@@ -26,9 +26,29 @@ closes two more documented limits, 2.34 refuses copied queue jobs,
 limits that 2.35 left, 2.37 runs migrations on Doctrine Migrations,
 so a migration can change data, 2.38 has maker write them, 2.39
 serializes two `migrate` runs on one database, 2.40 says how to write
-a migration for one database only, and 2.41 signs users in with passkeys.
+a migration for one database only, 2.41 signs users in with passkeys,
+and 2.42 gives every application one UI/UX standard.
 Every package carries the same version number. Each repository has its
 own `CHANGELOG.md`.
+
+## 2.42.0 — unreleased
+
+One UI/UX standard for every Zana application, followed by people and AI
+coding agents (FE-88).
+
+- **zana-docs:** [the Zana UI/UX standard](standards/ui-ux.md): principles,
+  the application shell, type, colour roles and design tokens, spacing,
+  components, forms, tables and filters, dashboards, dialogs, every state,
+  responsive design, WCAG 2.2 AA, implementation rules for Zana's templates
+  and other frontends, and a checklist. It is in [`llms.txt`](llms.txt).
+- **maker:** `AGENTS.md` has a short User interface section, in every
+  application, linking the standard of the installed version; run
+  `make:agents --force` after upgrading. `make:crud` writes
+  `public/assets/tokens.css` and `admin.css` when missing, and its back
+  office follows the standard: empty states, announced messages, errors tied
+  to their fields, a skip link, light and dark.
+- **skeleton-web:** `public/assets/tokens.css`, used by `site.css`.
+- **Both skeletons:** `AGENTS.md` has the new section.
 
 ## 2.41.0 — 2026-12-03
 

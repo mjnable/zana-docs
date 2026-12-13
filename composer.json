@@ -66,6 +66,9 @@
     "scripts": {
         "test": "phpunit"
     },
+    "repositories": [
+        { "type": "path", "url": "../zana-maker", "options": { "symlink": false, "versions": { "mj-zana/maker": "2.42.0" } } }
+    ],
     "config": {
         "sort-packages": true
     },

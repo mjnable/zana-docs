@@ -122,7 +122,8 @@ $container->get(\Zana\Routing\Router::class)->loadAttributes(\Modules\Clinics\Pr
   of `translation.locales`, its page metadata, and its template.
 - `make:crud Blog Post --translatable` generates a complete back office for
   a content type: a list, a form per locale, draft → published → archived,
-  delete after confirming, and a signed preview link. See
+  delete after confirming, and a signed preview link, styled from the design
+  tokens of the [UI/UX standard](../standards/ui-ux.md) (2.42). See
   [a back office](../cookbook/back-office.md).
 
 The generated code is tested end to end by the maker package: it runs with
@@ -135,7 +136,8 @@ application for AI coding agents, linked to the documentation of the
 installed Zana version, plus `CLAUDE.md` and
 `.github/copilot-instructions.md`, which point to it. Run it again with
 `--force` after upgrading Zana. See
-[working with AI coding agents](../ai-agents.md).
+[working with AI coding agents](../ai-agents.md). Since 2.42 it also points
+agents to the [UI/UX standard](../standards/ui-ux.md) of the version.
 
 ## New in 2.8: whole use cases
 

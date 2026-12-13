@@ -59,6 +59,7 @@ CLAUDE.md
 ## Architecture
 ## Services and configuration
 ## Web
+## User interface
 ## Do not
 ## Commands
 CLAUDE.md: @AGENTS.md
@@ -66,7 +67,8 @@ CLAUDE.md: @AGENTS.md
 
 - **`AGENTS.md`** holds everything: the workflow below, the module layers
   and what each may depend on, how to register services and read
-  configuration, the web rules, what not to do, and the commands. It links
+  configuration, the web rules, the user-interface rule (2.42), what not to
+  do, and the commands. It links
   to the documentation of the installed Zana version.
 - **`CLAUDE.md`** imports it, and **`.github/copilot-instructions.md`**
   points to it, so each agent finds the same rules in the file it looks for.
@@ -76,6 +78,26 @@ CLAUDE.md: @AGENTS.md
   until the file names the installed version.
 - Existing files are not replaced without `--force`; `--zana-version=2.7`
   writes the file for another version.
+
+## The UI/UX standard (2.42)
+
+Every application's `AGENTS.md` has a short **User interface** section. It
+links the [Zana UI/UX standard](standards/ui-ux.md) of the installed version,
+and asks an agent that builds or changes a screen to read it first, reuse the
+application's layouts, components and design tokens, invent no other design
+system, give every view its loading, empty, error and success states, and
+check narrow and wide screens, the keyboard and contrast before reporting.
+The rules themselves are only in the standard, so they are written once.
+
+- **The design tokens** are CSS custom properties in
+  `public/assets/tokens.css`: colour roles in light and dark (every text pair
+  meets WCAG 2.2 AA), type, spacing, radii, motion. The web skeleton has the
+  file, and `make:crud` writes it, with `admin.css` for its back office, when
+  the application has none.
+- **Applications without screens** (an API) get the same section: it applies
+  when someone builds a frontend for them, which then uses the same tokens.
+- **Existing applications** get the section with `make:agents --force` after
+  upgrading, like every change to the instructions.
 
 ## The workflow
 
@@ -353,6 +375,7 @@ it from `composer create-project`.
 | Commands and queries are validated whatever sends them | `ValidationBehavior` in `config/mediator.php`, when `mj-zana/mediator` is installed |
 | An API answers errors in problem JSON | `json_errors` in `config/http.php`, for APIs |
 | Features are generated, then written by hand | `make:… --dry-run` or `make:plan … --dry-run` before writing code |
+| Screens follow one design standard | the User interface section of `AGENTS.md` links the [UI/UX standard](standards/ui-ux.md) of the version (2.42); the web skeleton's `public/assets/tokens.css` |
 
 The checklist for packages is in [contributing](contributing.md#an-ai-ready-checklist-for-packages-211).
 

@@ -43,6 +43,8 @@ modules/Blog/Resources/views/admin/posts/index.php
 modules/Blog/Resources/views/admin/posts/form.php
 modules/Blog/Resources/views/admin/posts/confirm-delete.php
 modules/Blog/Resources/views/admin/posts/preview.php
+public/assets/tokens.css                                   the design tokens, only if missing (2.42)
+public/assets/admin.css                                    the back office styles, only if missing (2.42)
 ```
 
 and registers the repository, the controllers and the routes in
@@ -70,6 +72,16 @@ php bin/console migrate
 
 The tables are `posts` (id, status, dates) and `post_translations` (title,
 slug, body per locale; a slug is unique within its locale).
+
+**The look (2.42).** The screens follow the
+[Zana UI/UX standard](../standards/ui-ux.md): the layout links
+`tokens.css`, then `admin.css`, has a header and a skip link, and the
+screens have an empty state, a status announced to screen readers, errors
+tied to their fields, a danger button for deleting, and nothing inline, so
+the Content-Security-Policy stays strict. They work in light and dark, from
+320 px wide. A module that already has `admin/layout.php`, from an earlier
+version, keeps it: link the two stylesheets there to get the same look.
+With the `manifest` asset strategy, add both files to the bundler's entries.
 
 ## 2. Editors and signing in
 
@@ -213,3 +225,8 @@ freely, and nothing regenerates them. Common changes:
   [HTTP](../guides/http.md#new-in-22-content-sites)).
 - **A second content type:** run `make:crud` again; the screens share the
   admin layout.
+- **Your brand:** change the accent tokens in `public/assets/tokens.css`,
+  and check their contrast; the
+  [standard](../standards/ui-ux.md#6-colour-and-design-tokens) says how.
+  Build new screens from the same tokens and classes, following its
+  [checklist](../standards/ui-ux.md#17-workflow-and-checklist-for-agents).

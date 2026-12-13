@@ -21,7 +21,7 @@ final class Examples
      */
     public static function pages(): array
     {
-        $files = array_merge(glob(self::ROOT . '/*.md') ?: [], glob(self::ROOT . '/guides/*.md') ?: [], glob(self::ROOT . '/cookbook/*.md') ?: []);
+        $files = array_merge(glob(self::ROOT . '/*.md') ?: [], glob(self::ROOT . '/guides/*.md') ?: [], glob(self::ROOT . '/cookbook/*.md') ?: [], glob(self::ROOT . '/standards/*.md') ?: []);
 
         return array_map(static fn (string $file): string => substr($file, strlen(self::ROOT) + 1), $files);
     }

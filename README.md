@@ -39,6 +39,9 @@ Zana 2 requires PHP 8.5 or later. **Status:** `2.41.0`, released on
   `inspect` and `check` commands, so agents follow the application's rules
   (2.7), and a walkthrough that builds an API with the generators (2.8).
   Agents read [`llms.txt`](llms.txt), the index of these pages.
+- **[The UI/UX standard](standards/ui-ux.md):** one design standard for
+  every Zana application, its design tokens, and a checklist that people and
+  AI agents follow before they ship a screen (2.42).
 - **[The guides](guides/README.md):** one per package, each with a tested
   example.
 - **[Upgrading from 1.x](upgrading.md)** and the
