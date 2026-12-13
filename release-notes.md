@@ -27,9 +27,40 @@ limits that 2.35 left, 2.37 runs migrations on Doctrine Migrations,
 so a migration can change data, 2.38 has maker write them, 2.39
 serializes two `migrate` runs on one database, 2.40 says how to write
 a migration for one database only, 2.41 signs users in with passkeys,
-and 2.42 gives every application one UI/UX standard.
+2.42 gives every application one UI/UX standard, and 2.43 lets visitors
+choose the light or dark theme.
 Every package carries the same version number. Each repository has its
 own `CHANGELOG.md`.
+
+## 2.43.0 — 2026-12-13
+
+A theme switch wherever an application has a dark theme.
+
+- **zana-docs:** the [UI/UX standard](standards/ui-ux.md) says, in section 6
+  ("Choosing the theme"), that an application with a dark theme follows the
+  system setting by default and offers a System / Light / Dark switch. The
+  choice is remembered in the browser, applied before the stylesheets so the
+  page never flashes the other theme, and System clears it. The switch is a
+  menu button with three `menuitemradio` choices, usable from the keyboard,
+  and hidden without JavaScript. The checklist for agents has a matching line;
+  the [back-office cookbook](cookbook/back-office.md) lists the two new files.
+- **maker:** `make:crud`'s back office has the switch in its header. It
+  writes `public/assets/theme.js` and `public/assets/theme-switch.js` when the
+  application has none, and keeps an application's own.
+- **skeleton-web:** new websites have the switch beside the language link,
+  with the same two scripts, in English and French; `tests/SiteTest.php`
+  checks that `theme.js` loads first, not deferred, and that the switch starts
+  hidden.
+
+No inline script: both are files, so the Content-Security-Policy is
+unchanged.
+
+**Upgrading from 2.42:** update the `mj-zana/*` constraints to `^2.43` and
+run `php bin/console make:agents --force` (then put back any section of your
+own). An existing layout gets the switch by copying `theme.js` and
+`theme-switch.js` from the skeleton, loading `theme.js` in `<head>` before the
+stylesheets and `theme-switch.js` with `defer`, and adding the switch markup,
+as the [back-office cookbook](cookbook/back-office.md) shows.
 
 ## 2.42.1 — 2026-12-13
 
