@@ -62,6 +62,8 @@ final class DocsTest extends TestCase
         }
         $this->assertStringContainsString('WCAG 2.2 level AA is required', $standard);
         $this->assertStringContainsString('**patterns', $standard, 'the references are patterns, never copied');
+        $this->assertStringContainsString("### Decoration\n", $standard, 'no decoration without meaning');
+        $this->assertStringContainsString('No decoration without meaning', $standard, 'and it is on the checklist');
 
         $this->assertContains('standards/ui-ux.md', Llms::pages()['Standards']);
         $version = Llms::version();
