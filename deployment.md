@@ -148,6 +148,68 @@ Composer runs on your machine, so it must use the server's PHP version and
 extensions: set `config.platform.php` in `composer.json` when your machine
 runs a newer PHP.
 
+## From CI, over SSH (2.44)
+
+When the host allows SSH, a CI workflow can deploy on every push, with no
+file manager. Build one archive:
+
+```
+php bin/console release:build --bundle
+```
+
+`build/release.zip` holds both archives: the code under its folder
+(`website/` by default, `--folder` another), the contents of `public/` under
+`public_html/`, and a `release.json` naming the commit. On the server,
+`vendor/mj-zana/console/bin/release-install.php` puts it live:
+
+```
+php website/vendor/mj-zana/console/bin/release-install.php install \
+    --code=/home/acme/website --public=/home/acme/public_html \
+    --archive=release.zip --check-url=https://example.com/
+```
+
+1. It checks every entry before anything changes: only the code folder,
+   `public_html/` and `release.json`; no absolute path, `..`, link or `.env`;
+   `bin/console`, `vendor/autoload.php` and an `index.php` that looks for that
+   folder; within `--max-bytes` (300 MB) and 100,000 entries.
+2. It stops when the live code holds a top-level entry the release lacks,
+   other than `.env` and `var/`, and names it: that entry would be left
+   behind.
+3. It swaps the code with three renames. `var/` (data, sessions, logs,
+   storage) moves into the new code and `.env` is copied, so neither is ever
+   shipped or lost.
+4. It copies the public files over the document root, keeping the ones it
+   replaces. Files the release does not have, such as uploads, stay.
+5. It runs `migrate` (when the application has it), `cache:warm` and `check`,
+   then asks `--check-url`, which must not answer an error. Any failure puts
+   the previous release back; migrations that ran are listed, not undone.
+
+`rollback` brings the previous release back by hand, and running it again
+returns to the newer one. `status` shows both. One install or rollback runs
+at a time. `--php` names the PHP that runs `bin/console` when it is not the
+one running the installer.
+
+**The first time,** deploy a release that holds the installer by hand, as
+above: the installer comes with `mj-zana/console`.
+
+**From the workflow,** restrict the deploy key to the installer in
+`~/.ssh/authorized_keys`, on one line:
+
+```
+command="php /home/acme/website/vendor/mj-zana/console/bin/release-install.php --ssh --code=/home/acme/website --public=/home/acme/public_html",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAA… deploy
+```
+
+With `--ssh`, the action is the SSH command, exactly `install`, `rollback`
+or `status`, and the archive comes on standard input. The workflow then
+runs, with the server's host key pinned in `known_hosts`:
+
+```
+ssh -i deploy_key acme@example.com install < build/release.zip
+```
+
+The key can install, roll back and show the status, and nothing else. Keep
+its private half in the CI's secrets.
+
 ## What the archives hold
 
 `release:build` starts from the commit, so uncommitted files never ship.

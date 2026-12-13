@@ -1,10 +1,10 @@
 # Instructions for AI coding agents
 
-This is a Zana 2.43 application (PHP 8.5). Zana is explicit by design: modules, services and
+This is a Zana 2.44 application (PHP 8.5). Zana is explicit by design: modules, services and
 routes are declared, and mistakes are caught at startup. Follow these rules; do not invent other
 conventions. The documentation for this version is at
-https://github.com/mjnable/zana-docs/tree/2.43, and its index for agents at
-https://raw.githubusercontent.com/mjnable/zana-docs/2.43/llms.txt.
+https://github.com/mjnable/zana-docs/tree/2.44, and its index for agents at
+https://raw.githubusercontent.com/mjnable/zana-docs/2.44/llms.txt.
 
 ## How to work
 
@@ -119,7 +119,7 @@ https://raw.githubusercontent.com/mjnable/zana-docs/2.43/llms.txt.
 ## User interface
 
 Zana applications follow one UI/UX standard:
-https://raw.githubusercontent.com/mjnable/zana-docs/2.43/standards/ui-ux.md. When you build or
+https://raw.githubusercontent.com/mjnable/zana-docs/2.44/standards/ui-ux.md. When you build or
 change a user interface (pages, a back office, or a frontend that uses this application):
 
 - **Read the standard first,** and follow it. It is the only design system: do not invent another, and do
@@ -152,5 +152,5 @@ change a user interface (pages, a back office, or a frontend that uses this appl
 | `php bin/console doctor` | Check that a server is ready to run the application |
 | `composer test` | Run the tests |
 
-This file was written by `php bin/console make:agents` for Zana 2.43. Run it again after
+This file was written by `php bin/console make:agents` for Zana 2.44. Run it again after
 upgrading Zana (`--force` replaces it); add project-specific rules in a section of your own below.

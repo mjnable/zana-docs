@@ -27,10 +27,40 @@ limits that 2.35 left, 2.37 runs migrations on Doctrine Migrations,
 so a migration can change data, 2.38 has maker write them, 2.39
 serializes two `migrate` runs on one database, 2.40 says how to write
 a migration for one database only, 2.41 signs users in with passkeys,
-2.42 gives every application one UI/UX standard, and 2.43 lets visitors
-choose the light or dark theme.
+2.42 gives every application one UI/UX standard, 2.43 lets visitors
+choose the light or dark theme, and 2.44 installs a release from CI over SSH.
 Every package carries the same version number. Each repository has its
 own `CHANGELOG.md`.
+
+## 2.44.0 — 2026-12-13
+
+Deploying to shared hosting no longer needs the file manager. A CI workflow
+builds one archive and sends it over SSH; an installer on the server puts it
+live, and puts the previous release back when anything fails
+([deployment](deployment.md#from-ci-over-ssh-244)).
+
+- **console:** `release:build --bundle` also writes `build/release.zip`: the
+  code under its folder, the public files under `public_html/`, and a
+  `release.json` naming the commit.
+- **console:** `vendor/mj-zana/console/bin/release-install.php` installs it,
+  with `install`, `rollback` or `status`. It checks every entry before
+  anything changes (one code folder, `public_html/` and `release.json` only;
+  no `..`, no absolute path, no link, no `.env`; a size and an entry-count
+  limit), swaps the code with three renames, keeps `.env` and `var/` (data,
+  sessions, logs, storage), copies the public files without removing
+  uploads, then runs `migrate`, `cache:warm` and `check`, and asks a page
+  when given `--check-url`. Any failure brings the previous release back.
+  `--ssh` reads the action from the SSH command and the archive from
+  standard input, so a key restricted to the installer in `authorized_keys`
+  can do nothing else.
+
+It is a PHP file, not a command: it renames the folder it runs from, so it
+loads no other file.
+
+**Upgrading from 2.43:** update the `mj-zana/*` constraints to `^2.44` and
+run `php bin/console make:agents --force` (then put back any section of your
+own). Nothing else changes; the installer is there once the release that
+holds it is deployed, the last time by hand.
 
 ## 2.43.0 — 2026-12-13
 
