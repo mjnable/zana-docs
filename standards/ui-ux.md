@@ -284,6 +284,28 @@ The standard set, and the rules of each:
   sized with the text (1 em to 1.25 em). A decorative icon has
   `aria-hidden="true"`; an icon-only button has a text name.
 
+### Decoration
+
+Every visual element carries meaning: a state, a group, an action or the
+brand. Effects added only to look designed make an interface generic and
+interchangeable, so they are not used:
+
+| Do not use | Use instead |
+|---|---|
+| An accent stripe along one edge of a card, tile, alert, step or table row (a one-sided border wider than 1 px, or an inset shadow that draws one) | A full 1 px border; for a state, a badge (section 8) or a subtle background tint of the status colour |
+| Glows, blurred colour blobs or decorative gradients behind sections | A flat surface token. Brand artwork and photographs may have their own colours |
+| Gradient text (`background-clip: text`) | Text in a text token; emphasis from size and weight |
+| A small uppercase label ("eyebrow") above every heading | A label only when it adds information the heading does not have: a category, a type, a date, a status |
+| An icon on every card, each in a tinted square or circle | An icon where it helps people scan or recognise; the icon alone, in the text or accent colour |
+| Emoji as icons | The application's icon set |
+
+A quote's rule (`blockquote`) and strokes that draw a glyph, such as a check
+mark or an arrow, are not stripes. Distinctiveness comes from the brand (its
+logo, its colours, its photography and its words), not from effects. The
+application's style tests should fail on the patterns a stylesheet can show:
+a one-sided border wider than 1 px, an inset shadow with an offset, gradient
+text, and gradients outside brand artwork.
+
 ## 9. Forms and validation
 
 - **One column**, labels above fields, in the order the user thinks. Group
@@ -577,6 +599,8 @@ navigation structure; changing a token's value.
       component.
 - [ ] Reuses existing layouts and components; any new component has all its
       states.
+- [ ] No decoration without meaning: no accent stripes, glows, gradient text,
+      decorative eyebrows or icon tiles (section 8, Decoration).
 - [ ] One primary action per view; destructive actions confirm or can be
       undone.
 - [ ] Loading, empty, error and success states exist and read well.

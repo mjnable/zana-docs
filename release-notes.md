@@ -41,6 +41,9 @@ coding agents (FE-88).
   components, forms, tables and filters, dashboards, dialogs, every state,
   responsive design, WCAG 2.2 AA, implementation rules for Zana's templates
   and other frontends, and a checklist. It is in [`llms.txt`](llms.txt).
+  Added after the release: a Decoration rule in section 8 (no accent
+  stripes, glows, gradient text, decorative eyebrows or icon tiles), with
+  its line in the checklist.
 - **maker:** `AGENTS.md` has a short User interface section, in every
   application, linking the standard of the installed version; run
   `make:agents --force` after upgrading. `make:crud` writes
