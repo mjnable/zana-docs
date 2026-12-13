@@ -14,8 +14,8 @@ domain, use cases, persistence and presentations. Zana gives them:
 - **Tools that keep modules apart:** contracts between modules, and
   architecture tests that enforce the boundaries.
 
-Zana 2 requires PHP 8.5 or later. **Status:** `2.42.0`, released on
-2026-12-13: one UI/UX standard for every application. See the [release notes](release-notes.md).
+Zana 2 requires PHP 8.5 or later. **Status:** `2.42.1`, released on
+2026-12-13: one UI/UX standard for every application, with its decoration rule. See the [release notes](release-notes.md).
 
 ## Start here
 

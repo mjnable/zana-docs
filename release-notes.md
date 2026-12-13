@@ -31,6 +31,24 @@ and 2.42 gives every application one UI/UX standard.
 Every package carries the same version number. Each repository has its
 own `CHANGELOG.md`.
 
+## 2.42.1 — 2026-12-13
+
+- **zana-docs:** the [UI/UX standard](standards/ui-ux.md#decoration) gets a
+  Decoration rule in section 8: every visual element carries meaning. No
+  accent stripe along one edge of a card, tile, alert, step or row; no glows,
+  decorative gradients or gradient text; a small label above a heading only
+  when it adds information; icons only where they help, never in a tinted
+  tile on every card; no emoji as icons. Each with what to use instead, and a
+  line in the checklist for agents.
+- **skeleton-web:** `tests/StylesTest.php` fails on what a stylesheet can
+  show of it: a one-sided border wider than 1 px, an inset shadow that draws
+  a stripe, gradient text, and a gradient outside brand artwork (`.art`).
+
+**Upgrading from 2.42.0:** nothing to update. `AGENTS.md` already links the
+standard on the 2.42 branch, so agents read the new rule. To have an existing
+website's tests enforce it, copy `testNoDecorationWithoutMeaning()` from the
+skeleton's `tests/StylesTest.php`.
+
 ## 2.42.0 — 2026-12-13
 
 One UI/UX standard for every Zana application, followed by people and AI
@@ -41,9 +59,6 @@ coding agents (FE-88).
   components, forms, tables and filters, dashboards, dialogs, every state,
   responsive design, WCAG 2.2 AA, implementation rules for Zana's templates
   and other frontends, and a checklist. It is in [`llms.txt`](llms.txt).
-  Added after the release: a Decoration rule in section 8 (no accent
-  stripes, glows, gradient text, decorative eyebrows or icon tiles), with
-  its line in the checklist.
 - **maker:** `AGENTS.md` has a short User interface section, in every
   application, linking the standard of the installed version; run
   `make:agents --force` after upgrading. `make:crud` writes
