@@ -174,7 +174,9 @@ php website/vendor/mj-zana/console/bin/release-install.php install \
    folder; within `--max-bytes` (300 MB) and 100,000 entries.
 2. It stops when the live code holds a top-level entry the release lacks,
    other than `.env` and `var/`, and names it: that entry would be left
-   behind.
+   behind. One exception (2.45.1): a plain file named `error_log`, which PHP
+   on cPanel hosts writes into the folder a script ran in, moves into
+   `var/log/error_log-<UTC time>` just before the swap, and the output says so.
 3. It swaps the code with three renames. `var/` (data, sessions, logs,
    storage) moves into the new code and `.env` is copied, so neither is ever
    shipped or lost.
@@ -183,6 +185,7 @@ php website/vendor/mj-zana/console/bin/release-install.php install \
 5. It runs `migrate` (when the application has it), `cache:warm` and `check`,
    then asks `--check-url`, which must not answer an error. Any failure puts
    the previous release back; migrations that ran are listed, not undone.
+   PHP's own errors from those commands are printed, not written to `error_log`.
 
 `rollback` brings the previous release back by hand, and running it again
 returns to the newer one. `status` shows both. One install or rollback runs
