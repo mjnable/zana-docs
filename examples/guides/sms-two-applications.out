@@ -1,0 +1,6 @@
+Application A
+  server.plexisms.com <- Token token-of-account-A
+  accepted by plexisms
+Application B
+  api.coussema.com <- Bearer key-of-account-B
+  accepted by coussema

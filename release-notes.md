@@ -42,6 +42,8 @@ own `CHANGELOG.md`.
   whether a retry is safe and whether the SMS may already have been sent.
   The adapters follow the providers' documentation and are not yet confirmed
   with real accounts ([guide](guides/communication.md#new-in-246-sms)).
+  Zana provides the integration, not the service: each application has its own
+  provider account and pays its own SMS costs.
 
 - **communication:** the mail classes are in `Zana\Communication\Mail`, beside
   `Sms` and `Newsletter`. Their old names in `Zana\Communication` are

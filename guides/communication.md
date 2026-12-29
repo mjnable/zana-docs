@@ -138,10 +138,36 @@ would look successful while nobody receives anything.
 
 ## New in 2.46: SMS
 
-`SmsSenderInterface` sends an SMS through a provider chosen by
-configuration, so changing provider changes no code. Two providers for the
-Democratic Republic of Congo are built in, Coussema and PlexiSMS, and
+`SmsSenderInterface` sends an SMS through a provider your application chooses
+in its configuration, so changing provider changes no code. Adapters for two
+providers in the Democratic Republic of Congo are built in, Coussema and
+PlexiSMS. Both are optional, neither is recommended over another provider, and
 [you can add yours](#another-sms-provider).
+
+### Who is responsible for what
+
+> **Zana provides the technical infrastructure required to integrate SMS providers.
+> It does not provide SMS subscriptions, purchase SMS credits, or pay for message
+> delivery on behalf of applications.** Each consuming application is responsible
+> for selecting its SMS provider, maintaining its provider account, supplying its
+> credentials, and bearing all associated SMS costs.
+
+| Zana | Your application, and its owner |
+|---|---|
+| One interface to send, one set of errors and statuses | Which provider, its terms, and the account there |
+| Adapters that speak to a provider's API | The credentials, and keeping them secret |
+| Verified delivery reports, where the provider sends them | Sender ID registration and approval |
+| `check`, `sms:test` and a recorder for tests | SMS credits, usage and costs |
+| | What to send, to whom and when; consent; the history of messages |
+
+- **Installing the package buys nothing and needs no account.** Without
+  `sms.provider`, the application runs and only `send()` throws. With
+  `memory`, you can write and test everything that sends SMS.
+- **Zana has no account of its own,** no shared balance, and no part in what a
+  provider delivers or charges. When a provider answers with a cost or a
+  balance, `SmsSubmission::$details` passes it on; Zana does nothing with it.
+- **Each application is configured alone,** by its own `config/sms.php` and
+  `.env`: see [two applications, two providers](#two-applications-two-providers).
 
 > Both adapters were written from the providers' documentation and tested
 > against simulated answers. They have not been confirmed with a real account
@@ -170,20 +196,42 @@ echo $submission->status === DeliveryStatus::Delivered ? 'delivered' : 'accepted
 
 ### SMS settings
 
+**First, your own provider account:**
+
+1. **Choose a provider** and open an account with it, in the name of the
+   application's owner. Compare coverage, prices and terms yourself.
+2. **Get the credential** from that account, one per application and per
+   environment where the provider allows it. For PlexiSMS it is the account's
+   API token. For Coussema it is an API key with the `sms:send` right, and
+   `sms:read` to look up a status.
+3. **Register your sender ID** with the provider and wait for its approval:
+   an unapproved one is refused, or replaced on the way. Some countries ask for
+   company documents; PlexiSMS's
+   [guide](https://plexisms.com/developers/guide) describes them for the DRC.
+4. **Buy credits,** and watch the balance. An empty account shows as
+   `InsufficientBalance`.
+
+**Then, in the application** (`composer require mj-zana/communication`, and
+`CommunicationServiceProvider` registered):
+
 ```php
 // config/sms.php
 return [
-    'provider' => 'coussema',   // or 'plexisms', or 'memory' to record only
-    'sender' => 'MyShop',       // the default sender ID, as approved by the provider
+    'provider' => 'memory',   // records only; then 'coussema', 'plexisms' or the name of your own
+    'sender' => 'MyShop',     // the default sender ID, as your provider approved it
 ];
 ```
+
+Set `APP_SMS__PROVIDER` in the server's `.env` to send real SMS there and
+nowhere else.
 
 | Provider | Credential | For delivery callbacks |
 |---|---|---|
 | `coussema` | `APP_SMS__PROVIDERS__COUSSEMA__API_KEY` | `APP_SMS__PROVIDERS__COUSSEMA__WEBHOOK_SECRET` |
 | `plexisms` | `APP_SMS__PROVIDERS__PLEXISMS__TOKEN` | `APP_SMS__PROVIDERS__PLEXISMS__WEBHOOK_SECRET` |
 
-Keep them in the environment. `sms.providers.plexisms.type` is
+Keep them in each application's own environment, never in `config/` or in Git.
+`sms.providers.plexisms.type` is
 `transactional` or `promotional`; `sms.providers.<name>.endpoint` replaces a
 provider's address, HTTPS only.
 
@@ -199,8 +247,8 @@ $services->singleton(\Psr\Http\Client\ClientInterface::class, static fn () => ne
 
 `check` reports settings with which every SMS would fail (`sms.config`,
 `sms.http_client`). Without `sms.provider`, `send()` throws; with `memory` in
-production, a deployment check warns. Then send yourself a real one, which
-the provider charges for:
+production, a deployment check warns. Then send yourself a real one, charged to
+your account:
 
 ```
 php bin/console sms:test +243810000000
@@ -236,7 +284,7 @@ Another provider: may send it twice
 | `InvalidMessage` | The number, text, sender or reference is refused | no | no |
 | `Misconfigured` | No provider, credential or HTTP client, or the credential is refused | no | no |
 | `Refused` | Another refusal, such as a sender ID that is not approved | no | no |
-| `InsufficientBalance` | Top up, then send with a new idempotency key | no | no |
+| `InsufficientBalance` | Your account at the provider is out of credit. Top it up there, then send with a new idempotency key | no | no |
 | `RateLimited`, `Unavailable` | Not sent. Wait `$e->retryAfter` seconds when it is given | yes | no |
 | `Unconfirmed` | A timeout, a server error, an unreadable answer | only with an idempotency key the provider honours | yes |
 
@@ -286,9 +334,64 @@ public function __invoke(ServerRequestInterface $request): ResponseInterface
 - **After a change of provider,** keep the old one's settings: its last
   reports are read by name.
 
+### Two applications, two providers
+
+Two shops run on the same version of Zana. Each has its own account, and
+neither knows of the other:
+
+| | Application A | Application B |
+|---|---|---|
+| `config/sms.php` | `'provider' => 'plexisms', 'sender' => 'ShopA'` | `'provider' => 'coussema', 'sender' => 'ShopB'` |
+| `.env` | `APP_SMS__PROVIDERS__PLEXISMS__TOKEN=…` | `APP_SMS__PROVIDERS__COUSSEMA__API_KEY=…` |
+| Account and costs | A's owner | B's owner |
+
+The code that sends is the same in both:
+
+<!-- example: examples/guides/sms-two-applications.php#shared -->
+```php
+/** The same class in both applications: it names no provider. */
+final readonly class OrderNotifier
+{
+    public function __construct(private SmsSenderInterface $sms)
+    {
+    }
+
+    public function ready(string $phone, string $order): string
+    {
+        return $this->sms->send(new SmsMessage($phone, "Your order {$order} is ready.", idempotencyKey: "{$order}-ready"))->provider;
+    }
+}
+```
+
+Run with answers simulated for each provider, each request carries its own
+application's credential:
+
+<!-- example: examples/guides/sms-two-applications.out -->
+```text
+Application A
+  server.plexisms.com <- Token token-of-account-A
+  accepted by plexisms
+Application B
+  api.coussema.com <- Bearer key-of-account-B
+  accepted by coussema
+```
+
+Two applications can also use the same provider, each with its own account:
+one that runs out of credit does not stop the other.
+
+**On one server, do not let applications share a process.** PHP-FPM gives each
+request a process of its own, so nothing is shared. Apache with `mod_php` on
+Windows, such as WAMP, runs them as threads of one process: while two
+applications answer at the same moment, one can read the other's `.env` values,
+for SMS and for everything else. Develop there with `memory`, and keep real
+credentials off it.
+
 ### Another SMS provider
 
-Implement `SmsProviderInterface`, and register it under a name:
+A provider is an adapter: a class that turns an `SmsMessage` into that
+provider's request, with your account's credential, and its answer into an
+`SmsSubmission`. The built-in ones have no privilege over yours. Implement
+`SmsProviderInterface`, and register it under a name:
 
 <!-- example: examples/guides/sms.php#provider -->
 ```php
@@ -307,6 +410,8 @@ final class AcmeSms implements SmsProviderInterface
 $services->singleton(SmsProviderInterface::class, AcmeSms::class, key: 'acme');   // then sms.provider: 'acme'
 ```
 
+- Give it its settings from your configuration, for example
+  `sms.providers.acme.token`, set by `APP_SMS__PROVIDERS__ACME__TOKEN`.
 - Ask the provider once, and throw `Unconfirmed` whenever it is unclear
   whether the SMS was accepted.
 - Pass `idempotent: true` only if the provider recognises a repeated message.
@@ -317,7 +422,7 @@ $services->singleton(SmsProviderInterface::class, AcmeSms::class, key: 'acme'); 
 
 ### Testing SMS
 
-With `sms.provider: memory`, nothing is sent and `SmsRecorder` keeps the
+No account is needed. With `sms.provider: memory`, nothing is sent and `SmsRecorder` keeps the
 messages:
 
 ```php
