@@ -1,7 +1,7 @@
 # Zana documentation
 
-> **These pages document Zana 2.45, the latest release.** Each minor
-> version has its own branch, e.g. [`2.44`](https://github.com/mjnable/zana-docs/tree/2.44).
+> **These pages document Zana 2.46, the latest release.** Each minor
+> version has its own branch, e.g. [`2.45`](https://github.com/mjnable/zana-docs/tree/2.45).
 
 Zana is a modular PHP framework for business applications. You build an
 application from **modules**: self-contained features with their own
@@ -14,8 +14,8 @@ domain, use cases, persistence and presentations. Zana gives them:
 - **Tools that keep modules apart:** contracts between modules, and
   architecture tests that enforce the boundaries.
 
-Zana 2 requires PHP 8.5 or later. **Status:** `2.45.1`, released on
-2026-12-13: the server fetches the release CI published, and a cPanel `error_log` no longer stops a deploy. See the [release notes](release-notes.md).
+Zana 2 requires PHP 8.5 or later. **Status:** `2.46.0`, released on
+2026-12-29: SMS through a provider your application chooses, and `.env` values that stay in their own application on WAMP. See the [release notes](release-notes.md).
 
 ## Start here
 

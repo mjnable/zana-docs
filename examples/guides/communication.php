@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 require __DIR__ . '/../../vendor/autoload.php';
 
-use Zana\Communication\Address;
-use Zana\Communication\MailException;
-use Zana\Communication\MailRecorder;
-use Zana\Communication\MailRules;
-use Zana\Communication\Message;
+use Zana\Communication\Mail\Address;
+use Zana\Communication\Mail\MailException;
+use Zana\Communication\Mail\MailRecorder;
+use Zana\Communication\Mail\MailRules;
+use Zana\Communication\Mail\Message;
 
 // region: send
 // CommunicationServiceProvider builds this from mail.*; with mail.dsn "memory://" the mailer is a recorder.

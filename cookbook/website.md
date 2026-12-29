@@ -503,9 +503,9 @@ namespace Modules\Contact\Infrastructure;
 
 use Modules\Contact\Application\ContactMessage;
 use Modules\Contact\Application\ContactNotifier;
-use Zana\Communication\Address;
-use Zana\Communication\MailerInterface;
-use Zana\Communication\Message;
+use Zana\Communication\Mail\Address;
+use Zana\Communication\Mail\MailerInterface;
+use Zana\Communication\Mail\Message;
 
 final readonly class MailContactNotifier implements ContactNotifier
 {
@@ -549,7 +549,7 @@ use Modules\Contact\Application\ContactNotifier;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
-use Zana\Communication\MailException;
+use Zana\Communication\Mail\MailException;
 use Zana\Http\ResponseFactory;
 use Zana\Routing\UrlGenerator;
 use Zana\Security\Attribute\RateLimit;
@@ -758,7 +758,7 @@ namespace Modules\Contact;
 use Modules\Contact\Application\ContactNotifier;
 use Modules\Contact\Infrastructure\MailContactNotifier;
 use Modules\Contact\Presentation\Web\ContactController;
-use Zana\Communication\MailerInterface;
+use Zana\Communication\Mail\MailerInterface;
 use Zana\Configuration\ConfigurationInterface;
 use Zana\Container\Contracts\ContainerInterface;
 use Zana\Container\Contracts\ServiceCollectionInterface;

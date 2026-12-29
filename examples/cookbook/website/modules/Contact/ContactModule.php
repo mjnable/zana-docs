@@ -7,7 +7,7 @@ namespace Modules\Contact;
 use Modules\Contact\Application\ContactNotifier;
 use Modules\Contact\Infrastructure\MailContactNotifier;
 use Modules\Contact\Presentation\Web\ContactController;
-use Zana\Communication\MailerInterface;
+use Zana\Communication\Mail\MailerInterface;
 use Zana\Configuration\ConfigurationInterface;
 use Zana\Container\Contracts\ContainerInterface;
 use Zana\Container\Contracts\ServiceCollectionInterface;
