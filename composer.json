@@ -9,7 +9,7 @@
         "mj-zana/audit": "^2.45",
         "mj-zana/cache": "^2.45",
         "mj-zana/captcha": "^2.45",
-        "mj-zana/communication": "^2.45",
+        "mj-zana/communication": "^2.46",
         "mj-zana/configuration": "^2.45",
         "mj-zana/console": "^2.45",
         "mj-zana/container": "^2.45",
@@ -63,6 +63,9 @@
             "Website\\Tests\\": "examples/cookbook/website/tests/"
         }
     },
+    "repositories": [
+        { "type": "path", "url": "../zana-communication", "options": { "symlink": true, "versions": { "mj-zana/communication": "2.46.0" } } }
+    ],
     "scripts": {
         "test": "phpunit"
     },

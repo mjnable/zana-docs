@@ -33,6 +33,20 @@ where SSH is closed to CI.
 Every package carries the same version number. Each repository has its
 own `CHANGELOG.md`.
 
+## 2.46.0 — unreleased
+
+- **communication:** SMS through a provider chosen by configuration, with
+  Coussema and PlexiSMS built in. `SmsSenderInterface` sends, `SmsReports`
+  reads verified delivery callbacks and looks up a status, `SmsRecorder`
+  records in tests, and `sms:test` sends a real one. An `SmsException` says
+  whether a retry is safe and whether the SMS may already have been sent.
+  The adapters follow the providers' documentation and are not yet confirmed
+  with real accounts ([guide](guides/communication.md#new-in-246-sms)).
+
+**Upgrading:** nothing changes for email. The package now requires
+`nyholm/psr7` and the PSR-7, PSR-17 and PSR-18 interfaces, and `mj-zana/core`
+2.21 or later.
+
 ## 2.45.1 — 2026-12-13
 
 - **console:** `release-install.php` no longer stops a deploy on cPanel's

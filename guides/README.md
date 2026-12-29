@@ -48,7 +48,7 @@ Every package is installed as `mj-zana/<name>` and requires PHP 8.5 or later.
 | [Queue](queue.md) | `mj-zana/queue` | Background jobs, retries, a scope per job |
 | [Outbox](outbox.md) | `mj-zana/outbox` | Events saved with their change, delivered at least once, handled once (2.13) |
 | [Idempotency](idempotency.md) | `mj-zana/idempotency` | Idempotency keys: a retried request gets the stored response (2.14) |
-| [Communication](communication.md) | `mj-zana/communication` | Email with safe sender rules (2.1), newsletters (2.2) |
+| [Communication](communication.md) | `mj-zana/communication` | Email with safe sender rules (2.1), newsletters (2.2), SMS (2.46) |
 | [Media](media.md) | `mj-zana/media` | Uploaded images: resized variants, `<picture>`, alt texts (2.2) |
 | [Scheduler](scheduler.md) | `mj-zana/scheduler` | Recurring tasks from one cron entry (2.2) |
 | [Audit](audit.md) | `mj-zana/audit` | Revisions of edited content, per locale (2.2); a security audit log (2.15) |
