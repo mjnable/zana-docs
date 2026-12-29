@@ -50,6 +50,11 @@ own `CHANGELOG.md`.
   deprecated and work until 3.0
   ([guide](guides/communication.md#new-in-246-mail-classes-in-their-own-namespace)).
 - **testing:** needs `mj-zana/communication` 2.46 or later when it is installed.
+- **configuration, security:** on Apache with `mod_php` on Windows, such as
+  WAMP, two applications answering at the same moment no longer share their
+  `.env` values. Upgrade every application on such a server; `getenv()` no
+  longer has `.env` values there
+  ([guide](guides/configuration.md#several-applications-on-one-server)).
 
 **Upgrading:** email code works unchanged. Move its `use` lines to
 `Zana\Communication\Mail\...` before 3.0. The package now requires

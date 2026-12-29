@@ -144,4 +144,19 @@ shop.open            true
 - Only `.env` values can be quoted. A variable set by the server has no
   quotes, so it follows the rules for unquoted values.
 
+### Several applications on one server
+
+`.env` values are in `$_ENV`, in `$_SERVER` and, where each request has a
+process to itself, in `getenv()`. Apache with `mod_php` on Windows, such as
+WAMP, answers requests as threads of one process instead. Since 2.46, `.env`
+values stay out of `getenv()` there, because every application on the server
+would see them.
+
+- **Upgrade every Zana application on such a server.** One older than 2.46
+  still shares its `.env` values with the others, upgraded or not.
+- **Other software can share its values too,** if it calls `putenv()`.
+- **Do not read `.env` values with `getenv()`.** Inject the configuration.
+- **A variable set on the machine itself** still wins over `.env`, for every
+  application on it.
+
 Reference: the [configuration README](https://github.com/mjnable/zana-configuration).

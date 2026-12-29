@@ -381,10 +381,11 @@ one that runs out of credit does not stop the other.
 
 **On one server, do not let applications share a process.** PHP-FPM gives each
 request a process of its own, so nothing is shared. Apache with `mod_php` on
-Windows, such as WAMP, runs them as threads of one process: while two
-applications answer at the same moment, one can read the other's `.env` values,
-for SMS and for everything else. Develop there with `memory`, and keep real
-credentials off it.
+Windows, such as WAMP, runs them as threads of one process. There, an
+application older than 2.46 shares its `.env` values with the others, for SMS
+and for everything else: upgrade them all
+([configuration](configuration.md#several-applications-on-one-server)), and
+develop with `memory` rather than real credentials.
 
 ### Another SMS provider
 
