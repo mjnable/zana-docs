@@ -326,3 +326,26 @@ $this->assertCount(1, $recorder->sent(fn (SmsMessage $m): bool => $m->to === '+2
 ```
 
 Reference: the [communication README](https://github.com/mjnable/zana-communication).
+
+## New in 2.46: mail classes in their own namespace
+
+The mail classes moved to `Zana\Communication\Mail`, beside `Sms` and
+`Newsletter`: `Address`, `MailDsnCheck`, `Mailer`, `MailerInterface`,
+`MailException`, `MailRecorder`, `MailRules` and `Message`.
+
+```php
+use Zana\Communication\Message;        // before 2.46; deprecated, removed in 3.0
+use Zana\Communication\Mail\Message;   // since 2.46
+```
+
+- **Existing code works unchanged until 3.0.** An old name is the same class,
+  so type hints, `catch` blocks and serialized messages go on working, and
+  the two names can be mixed.
+- **Moving is a change of `use` lines**, and nothing else.
+- **To replace, decorate or remove the mailer in the container, use its old
+  name until 3.0:** `Zana\Communication\MailerInterface` is still the
+  service's id. By the new name the build stops with an error, so an override
+  is never silently ignored. The same holds for `MailRecorder`, `MailRules`
+  and `MailDsnCheck`.
+- **Rolling back with queued mail:** a message serialized by 2.46 carries the
+  new name, which 2.45 cannot read. Let the queue empty before going back.

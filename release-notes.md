@@ -43,7 +43,14 @@ own `CHANGELOG.md`.
   The adapters follow the providers' documentation and are not yet confirmed
   with real accounts ([guide](guides/communication.md#new-in-246-sms)).
 
-**Upgrading:** nothing changes for email. The package now requires
+- **communication:** the mail classes are in `Zana\Communication\Mail`, beside
+  `Sms` and `Newsletter`. Their old names in `Zana\Communication` are
+  deprecated and work until 3.0
+  ([guide](guides/communication.md#new-in-246-mail-classes-in-their-own-namespace)).
+- **testing:** needs `mj-zana/communication` 2.46 or later when it is installed.
+
+**Upgrading:** email code works unchanged. Move its `use` lines to
+`Zana\Communication\Mail\...` before 3.0. The package now requires
 `nyholm/psr7` and the PSR-7, PSR-17 and PSR-18 interfaces, and `mj-zana/core`
 2.21 or later.
 

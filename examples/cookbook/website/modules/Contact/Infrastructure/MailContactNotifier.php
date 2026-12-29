@@ -6,9 +6,9 @@ namespace Modules\Contact\Infrastructure;
 
 use Modules\Contact\Application\ContactMessage;
 use Modules\Contact\Application\ContactNotifier;
-use Zana\Communication\Address;
-use Zana\Communication\MailerInterface;
-use Zana\Communication\Message;
+use Zana\Communication\Mail\Address;
+use Zana\Communication\Mail\MailerInterface;
+use Zana\Communication\Mail\Message;
 
 final readonly class MailContactNotifier implements ContactNotifier
 {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Website\Tests;
 
 use Website\Bootstrap;
-use Zana\Communication\Message;
+use Zana\Communication\Mail\Message;
 use Zana\Core\ApplicationBuilder;
 use Zana\Core\Deployment\UnsafeDeploymentException;
 use Zana\Testing\ApplicationTestCase;

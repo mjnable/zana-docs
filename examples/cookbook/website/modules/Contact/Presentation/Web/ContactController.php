@@ -9,7 +9,7 @@ use Modules\Contact\Application\ContactNotifier;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
-use Zana\Communication\MailException;
+use Zana\Communication\Mail\MailException;
 use Zana\Http\ResponseFactory;
 use Zana\Routing\UrlGenerator;
 use Zana\Security\Attribute\RateLimit;
