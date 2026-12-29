@@ -28,12 +28,13 @@ so a migration can change data, 2.38 has maker write them, 2.39
 serializes two `migrate` runs on one database, 2.40 says how to write
 a migration for one database only, 2.41 signs users in with passkeys,
 2.42 gives every application one UI/UX standard, 2.43 lets visitors
-choose the light or dark theme, 2.44 installs a release from CI over SSH, and 2.45 lets the server fetch it
-where SSH is closed to CI.
+choose the light or dark theme, 2.44 installs a release from CI over SSH, 2.45 lets the server fetch it
+where SSH is closed to CI, and 2.46 sends SMS through a provider your
+application chooses.
 Every package carries the same version number. Each repository has its
 own `CHANGELOG.md`.
 
-## 2.46.0 — unreleased
+## 2.46.0 — 2026-12-29
 
 - **communication:** SMS through a provider chosen by configuration, with
   Coussema and PlexiSMS built in. `SmsSenderInterface` sends, `SmsReports`
@@ -56,7 +57,9 @@ own `CHANGELOG.md`.
   longer has `.env` values there
   ([guide](guides/configuration.md#several-applications-on-one-server)).
 
-**Upgrading:** email code works unchanged. Move its `use` lines to
+**Upgrading from 2.45:** update the `mj-zana/*` constraints to `^2.46` and run
+`php bin/console make:agents --force` (then put back any section of your own).
+Email code works unchanged. Move its `use` lines to
 `Zana\Communication\Mail\...` before 3.0. The package now requires
 `nyholm/psr7` and the PSR-7, PSR-17 and PSR-18 interfaces, and `mj-zana/core`
 2.21 or later.

@@ -1,2 +1,2 @@
-Follow the instructions in AGENTS.md at the root of this repository. It describes the Zana 2.45
+Follow the instructions in AGENTS.md at the root of this repository. It describes the Zana 2.46
 architecture, the rules, the development workflow and the commands of this application.
